@@ -1,5 +1,5 @@
 {
   "dependencies": {
-    "play-sound": "^1.1.6"
+    "ffplay-static": "^3.2.2"
   }
 }
