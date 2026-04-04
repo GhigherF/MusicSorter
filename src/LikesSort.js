@@ -10,45 +10,44 @@ const rl = readline.createInterface({
   output: process.stdout
 });
 
+const question = (q) => new Promise(resolve => rl.question(q, resolve));
+const waitExit = (proc) => new Promise(res => proc.once('exit', res));
+
+
 let files = await fs.readdir(PATH);
 if (!existsSync(`${PATH}/../DisLikes`)) fs.mkdir(`${PATH}/../DisLikes`)
 if (!existsSync(`${PATH}/../El Maniana`)) fs.mkdir(`${PATH}/../El Maniana`)
 
-let song =`
-02 Na Na Na (Na Na Na Na Na Na Na Na Na).flac
-`
-song = song.trim();
 
-let player = spawn(ffplay.default,[`${PATH}/${song}`,"-nodisp"],
+files = files.sort(()=>Math.random()-0.5);
+
+
+for (let song of files){
+  let player = spawn(ffplay.default,[`${PATH}/${song}`,"-nodisp"],
   { stdio: "ignore"})
-
-async function menu(){
-rl.question(`1 -- Like | 2 -- DisLike | 3 -- El Maniana\n`, async (answer)=>
-  {
+    console.log(song)
+    const answer = await question(`1 -- Like | 2 -- DisLike | 3 -- El Maniana\n`);
     switch(answer.trim())
     {
-    case '1':{console.log('Like');player.kill();rl.close();break;}
+    case '1':{console.log('Like');player.kill();await waitExit(player);break;}
+      
     case '2':{
       console.log('DisLike');
       player.kill();
-      player.once("exit",async ()=>await fs.rename(`${PATH}/${song}`,`${PATH}/../DisLikes/${song}`));
-      rl.close();
+      await waitExit(player);
+      await fs.rename(`${PATH}/${song}`,`${PATH}/../DisLikes/${song}`);
       break;
     }
       case '3':{
       console.log('El Maniana');
       player.kill();
-      player.once("exit",async ()=>await fs.rename(`${PATH}/${song}`,`${PATH}/../El Maniana/${song}`));
-      rl.close();
+      await waitExit(player);
+      await fs.rename(`${PATH}/${song}`,`${PATH}/../El Maniana/${song}`);
       break;
     }
     default:console.log(answer);menu()
     }
-  })
 }
-menu()
-
-
 
 
 
